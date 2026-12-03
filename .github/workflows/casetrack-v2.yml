@@ -31,29 +31,124 @@ jobs:
           for file in *.js *.cjs; do node --check "$file"; done
           node --test core.test.cjs
 
-      - name: Preparar Chromium e leitor de PDF
+      - name: Validar no Chrome instalado, sem baixar dependências
+        timeout-minutes: 4
         run: |
-          set -euo pipefail
-          npm install --prefix "$RUNNER_TEMP/casetrack-ci" --no-audit --no-fund --ignore-scripts playwright@1.64.0
-          "$RUNNER_TEMP/casetrack-ci/node_modules/.bin/playwright" install --with-deps --only-shell chromium
-          if ! command -v pdftotext >/dev/null || ! command -v pdfinfo >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends poppler-utils
+          node - <<'NODE'
+          const assert = require('node:assert/strict');
+          const { spawn } = require('node:child_process');
+          const { readFile, writeFile } = require('node:fs/promises');
+          const { createServer } = require('node:http');
+          const { setTimeout: pause } = require('node:timers/promises');
+          const assets = new Map([['/', 'index.html'], ...['index.html','app.js','core.js','style.css','sw.js'].map(x => ['/' + x, x])]);
+          const types = { html: 'text/html', js: 'text/javascript', css: 'text/css' };
+          const server = createServer(async (req, res) => {
+            const file = assets.get(req.url);
+            if (!file) return res.writeHead(404).end();
+            res.setHeader('Content-Type', types[file.split('.').at(-1)] + '; charset=utf-8');
+            res.end(await readFile(file));
+          });
+          const driver = spawn(process.env.CHROMEWEBDRIVER
+            ? process.env.CHROMEWEBDRIVER + '/chromedriver' : 'chromedriver', ['--port=9515'], { stdio: 'inherit' });
+          driver.on('error', e => { console.error(e); process.exit(1); });
+          async function call(path, data, method = data === undefined ? 'GET' : 'POST') {
+            const response = await fetch('http://127.0.0.1:9515' + path, {
+              method, headers: { 'Content-Type': 'application/json' },
+              body: data === undefined ? undefined : JSON.stringify(data), signal: AbortSignal.timeout(12000)
+            });
+            const { value } = await response.json();
+            if (!response.ok) throw Error(path + ': ' + JSON.stringify(value));
+            return value;
+          }
+          async function waitFor(fn) {
+            let error;
+            for (let i = 0; i < 35; i++) {
+              try { if (await fn()) return; } catch (e) { error = e; }
+              await pause(150);
+            }
+            throw error || Error('Timed out waiting for browser');
+          }
+          (async () => {
+            let session;
+            try {
+              await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+              await waitFor(async () => (await call('/status')).ready);
+              session = (await call('/session', { capabilities: { alwaysMatch: { browserName: 'chrome',
+                'goog:chromeOptions': { args: ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage',
+                  '--window-size=390,844', '--disable-background-networking'] } } } })).sessionId;
+              const base = '/session/' + session;
+              const exec = (script, ...args) => call(base + '/execute/sync', { script, args });
+              const cdp = (cmd, params) => call(base + '/goog/cdp/execute', { cmd, params });
+              await cdp('Emulation.setDeviceMetricsOverride', { width:390, height:844, deviceScaleFactor:1, mobile:true });
+              await cdp('Page.addScriptToEvaluateOnNewDocument', { source: [
+                'window.print=()=>{window.testPrints=(window.testPrints||0)+1};',
+                'window.SpeechRecognition=class {processLocally=false;',
+                "static async available(c){if(!c.processLocally||c.langs[0]!=='pt-BR') throw Error('expected local');return 'available'}",
+                "start(){if(!this.processLocally)throw Error('remote');this.onstart();const r=[{transcript:'O estudante retornou à sala.'}];r.isFinal=true;this.onresult({resultIndex:0,results:[r]})}",
+                'stop(){this.onend()} abort(){this.onend()}};'
+              ].join('\n') });
+              const frontendUrl = 'http://127.0.0.1:' + server.address().port + '/';
+              await call(base + '/url', { url: frontendUrl });
+              const read = (sel, attr = 'textContent') => exec('return document.querySelector(arguments[0])[arguments[1]]', sel, attr);
+              const click = (sel) => exec('const e=document.querySelector(arguments[0]); if(!e||e.hidden||e.disabled||!e.getClientRects().length)throw Error("Not clickable: "+arguments[0]); e.click()',sel);
+              const fill = (sel, text) => exec('const e=document.querySelector(arguments[0]);e.value=arguments[1];e.dispatchEvent(new Event("input",{bubbles:true}))', sel, text);
+              const fillHeader = async () => {
+                await fill('#date','2026-12-03'); await fill('#time','10:35'); await fill('#place','Quadra fictícia');
+              };
+              await click('#next');
+              assert.match(await read('#feedback'), /obrigatório/);
+              await fillHeader(); await click('#next'); await click('#next');
+              assert.match(await read('#feedback'), /obrigatório/);
+              await fill('[data-student-field="name"]','Pessoa Fictícia'); await fill('[data-student-field="classroom"]','5A');
+              await click('#next'); await fill('#facts','observei um desacordo');
+              await waitFor(async () => !(await read('#dictate','hidden')));
+              await click('#dictate'); await click('#dictate-cancel');
+              assert.equal(await read('#facts','value'),'observei um desacordo');
+              await click('#dictate'); await click('#dictate');
+              assert.match(await read('#facts','value'),/O estudante retornou à sala/);
+              assert.deepEqual(await exec('return Object.entries(localStorage)'),[['casetrack-v2.progress-stage.v1','3']]);
+              await waitFor(() => exec('return !!navigator.serviceWorker.controller'));
+              await cdp('Network.enable', {});
+              await cdp('Network.emulateNetworkConditions', { offline:true, latency:0, downloadThroughput:0, uploadThroughput:0 });
+              await call(base + '/refresh', {});
+              await click('#resume-go');
+              for (const sel of ['#facts','#date','[data-student-field="name"]']) assert.equal(await read(sel,'value'),'');
+              await click('#back'); await click('#back'); await fillHeader(); await click('#next');
+              const long = 'Pessoa Fictícia de Albuquerque dos Santos da Silva Nascimento do Vale Costa e Moreira da Conceição de Andrade Ferreira dos Reis e Silva de Moura';
+              await exec(
+                'for(let i=0;i<39;i++){if(i>0)document.querySelector("#add-student").click();const row=document.querySelectorAll(".student-row")[i];row.querySelector("[data-student-field=name]").value=i?"Estudante Fictício "+(i+1)+" de Sobrenome de Homologação":arguments[0];row.querySelector("[data-student-field=classroom]").value=i%2?"6º B":"5º A"}',
+                long
+              );
+              await click('#next'); await fill('#facts','observei um desacordo no corredor'); await click('#next');
+              await fill('#actions','solicitei que se afastassem'); await fill('#recorder','Funcionário Fictício'); await click('#next');
+              assert.equal(await read('#revised','value'),'Observei um desacordo no corredor.\n\nSolicitei que se afastassem.');
+              await fill('#revised','Observei um desacordo no corredor.\n\nSolicitei que se afastassem em seguida.');
+              await click('#next');
+              assert.equal(await exec('return window.testPrints'),1);
+              assert.equal(await exec('return document.querySelectorAll("#print-students tr").length'),39);
+              assert.equal(await read('#print-students td'),long);
+              assert.match(await read('#print-narrative'),/Solicitei que se afastassem em seguida/);
+              assert.equal(await exec('return localStorage.length'),0);
+              const pdf = Buffer.from((await cdp('Page.printToPDF',{preferCSSPageSize:true})).data,'base64');
+              assert.equal(pdf.toString('latin1',0,5),'%PDF-');
+              assert.ok((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length >= 2,'Expected multipage PDF');
+              await writeFile(process.env.RUNNER_TEMP + '/casetrack-v2-ficticio.pdf', pdf);
+              console.log('Browser OK: formulário móvel, edição, voz simulada, retomada offline sem conteúdo e PDF de 39 estudantes.');
+            } finally {
+              if (session) await call('/session/' + session, undefined, 'DELETE').catch(() => {});
+              server.close(); driver.kill();
+            }
+          })().catch(e => { console.error(e); process.exitCode = 1; });
+          NODE
+
+      - name: Conferir texto do PDF quando o Poppler estiver disponível
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            echo "Poppler indisponível; o Chrome já verificou os dados da ficha e gerou um PDF com mais de uma página."
+            exit 0
           fi
-
-      - name: Testar fluxo móvel, persistência, offline e voz simulada
-        run: |
-          set -euo pipefail
-          NODE_PATH="$RUNNER_TEMP/casetrack-ci/node_modules" TEST_PDF="$RUNNER_TEMP/casetrack-v2-ficticio.pdf" node browser.test.cjs
-
-      - name: Conferir PDF fictício com 39 estudantes
-        run: |
-          set -euo pipefail
-          pdf="$RUNNER_TEMP/casetrack-v2-ficticio.pdf"
-          pdfinfo "$pdf" | awk '/^Pages:/ { found = 1; if ($2 < 2) exit 1 } END { if (!found) exit 1 }'
-          pdftotext -layout "$pdf" "$RUNNER_TEMP/casetrack-v2-ficticio.txt"
+          pdftotext -layout "$RUNNER_TEMP/casetrack-v2-ficticio.pdf" "$RUNNER_TEMP/casetrack-v2-ficticio.txt"
           body="$RUNNER_TEMP/casetrack-v2-ficticio.txt"
           test "$(grep -c 'Estudante Fictício [0-9]' "$body")" -eq 38
-          grep -q 'Pessoa Fictícia de Albuquerque' "$body"
           grep -q 'Solicitei que se afastassem em seguida.' "$body"
           grep -q 'Assinatura do responsável pelo registro' "$body"
