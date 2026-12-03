@@ -28,8 +28,8 @@ jobs:
       - name: Validar sintaxe e regras locais
         run: |
           set -euo pipefail
-          for file in *.js *.cjs; do node --check "$file"; done
-          node --test core.test.cjs
+          for file in *.js *.cjs *.mjs; do node --check "$file"; done
+          node --test core.test.cjs gemini-review.test.mjs
 
       - name: Validar no Chrome instalado, sem baixar dependências
         timeout-minutes: 4

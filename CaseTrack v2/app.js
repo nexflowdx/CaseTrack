@@ -322,6 +322,36 @@
       // A loaded page still works when disconnected. Reopening offline requires a cache.
     });
   }
+  // This module sends solely a selected synthetic ID, never a form value or free text.
+  const geminiEndpoint = new URL('./api/gemini-homologacao', location.href);
+  const gemPanel = $('gemini-panel');
+  const gemRun = $('gemini-run');
+  fetch(geminiEndpoint, {cache:'no-store'}).then(async response => {
+    if (!response.ok) return;
+    const settings = await response.json();
+    if (settings.mode !== 'synthetic-only') return;
+    gemPanel.hidden = false;
+    gemRun.disabled = !settings.ready;
+    if (!settings.ready) $('gemini-status').textContent = 'Gemini indisponível: falta configurar as credenciais de homologação.';
+  }).catch(() => {});
+  gemRun.addEventListener('click', async () => {
+    gemRun.disabled = true;
+    $('gemini-result').hidden = true;
+    $('gemini-status').textContent = 'Solicitando a revisão do exemplo…';
+    try {
+      const response = await fetch(geminiEndpoint, {method:'POST', cache:'no-store',
+        headers:{'content-type':'application/json'}, body:JSON.stringify({caseId:$('gemini-case').value}),
+        signal:AbortSignal.timeout(26000)});
+      const result = await response.json();
+      if (!response.ok || result.source !== 'gemini' || result.mode !== 'synthetic-only') throw Error();
+      $('gemini-original').textContent = result.original;
+      $('gemini-revised').textContent = result.revised;
+      $('gemini-result').hidden = false;
+      $('gemini-status').textContent = 'Confira se a revisão manteve todos os fatos informados.';
+    } catch {
+      $('gemini-status').textContent = 'A revisão com Gemini falhou. Nenhum texto do formulário foi enviado.';
+    } finally { gemRun.disabled = false; }
+  });
   addStudent();
   showStoredStage();
 })();

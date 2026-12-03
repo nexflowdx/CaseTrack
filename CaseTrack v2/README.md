@@ -39,3 +39,7 @@ A revisão aplica regras locais de ortografia, abreviações e construções fre
 ## Comparação com Gemini (somente homologação)
 
 O site não chama o Gemini. Para comparar a qualidade do texto, `node gemini-homologacao.cjs` envia apenas um caso fictício fixo, sem ler formulário, arquivos ou entrada padrão. Requer `GEMINI_API_KEY` e `GEMINI_MODEL` de um projeto separado de teste, configurados fora do código. Não reutilize a credencial da V1. A triagem verifica um conjunto mínimo de saídas; revisão humana ainda é obrigatória. Não habilite relatos reais sem autorização institucional e revisão dos termos e dos dados que efetivamente sairiam.
+
+### Tela de avaliação do Gemini
+
+Execute `node homologacao-server.mjs` no lugar do servidor Python e abra `http://localhost:8765/`. Com `GEMINI_API_KEY` e `GEMINI_MODEL` definidos para o ambiente de teste, a seção de revisão envia somente o ID de um dos três exemplos fictícios. O servidor recusa texto livre e qualquer dado de ocorrência. A resposta Gemini fica separada do PDF e da revisão local. Não coloque credenciais em arquivo versionado, no navegador ou no chat. Os testes do adaptador com provedor simulado rodam com `node --test gemini-review.test.mjs`.

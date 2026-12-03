@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <title>CaseTrack V2 | Registro de ocorrência escolar</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="core.js"></script>
@@ -22,6 +22,22 @@
     <button type="button" id="resume-go">Retomar</button>
     <button type="button" id="resume-discard" class="secondary">Descartar</button>
   </aside>
+  <details class="references" id="gemini-panel" hidden>
+    <summary>Revisão com Gemini · teste fictício</summary>
+    <p>Este teste não usa os campos da ocorrência. Só envia ao Gemini o exemplo fictício escolhido abaixo.</p>
+    <label for="gemini-case">Caso de teste</label>
+    <select id="gemini-case">
+      <option value="conflito-em-jogo">Desentendimento durante um jogo</option>
+      <option value="objetos-na-sala">Objetos na sala durante o intervalo</option>
+      <option value="relato-de-terceiro">Registro de informação de terceiro</option>
+    </select>
+    <button type="button" id="gemini-run" class="secondary">Revisar exemplo com Gemini</button>
+    <p id="gemini-status" role="status"></p>
+    <div id="gemini-result" class="two compare" hidden>
+      <div><h3>Exemplo original</h3><p id="gemini-original" class="verbatim"></p></div>
+      <div><h3>Revisão do Gemini</h3><p id="gemini-revised" class="verbatim"></p></div>
+    </div>
+  </details>
   <div class="progress-row">
     <p id="step-number"></p>
     <progress id="progress" max="4" value="1" aria-label="Progresso do preenchimento"></progress>
