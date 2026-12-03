@@ -33,3 +33,9 @@ A branch isolada parte do primeiro commit do repositório, que contém somente r
 ## Redação jurídico-administrativa
 
 A interface e o PDF usam terminologia de registro funcional. A revisão local padroniza expressões pontuais e mantém a autoria, os fatos e as providências informadas. A Lei Municipal nº 8.989/1979 e o Decreto Municipal nº 54.453/2013 ficam como referências consultáveis, sem enquadramento disciplinar ou citações automáticas no PDF. Para o PPP e o Regimento Escolar, o aplicativo orienta consultar a versão vigente na unidade: não copia nem publica o arquivo interno usado na V1.
+
+A revisão aplica regras locais de ortografia, abreviações e construções frequentes em ocorrências escolares, preservando falas entre aspas. Não adivinha nomes, diagnósticos, causas ou fatos e não é um corretor geral de português. Os casos pontuais cobertos constam nos testes. Nenhum conteúdo é enviado à IA externa.
+
+## Comparação com Gemini (somente homologação)
+
+O site não chama o Gemini. Para comparar a qualidade do texto, `node gemini-homologacao.cjs` envia apenas um caso fictício fixo, sem ler formulário, arquivos ou entrada padrão. Requer `GEMINI_API_KEY` e `GEMINI_MODEL` de um projeto separado de teste, configurados fora do código. Não reutilize a credencial da V1. A triagem verifica um conjunto mínimo de saídas; revisão humana ainda é obrigatória. Não habilite relatos reais sem autorização institucional e revisão dos termos e dos dados que efetivamente sairiam.

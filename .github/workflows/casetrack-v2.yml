@@ -121,9 +121,9 @@ jobs:
                 'for(let i=0;i<39;i++){if(i>0)document.querySelector("#add-student").click();const row=document.querySelectorAll(".student-row")[i];row.querySelector("[data-student-field=name]").value=i?"Estudante Fictício "+(i+1)+" de Sobrenome de Homologação":arguments[0];row.querySelector("[data-student-field=classroom]").value=i%2?"6º B":"5º A"}',
                 long
               );
-              await click('#next'); await fill('#facts','observei um desacordo no corredor'); await click('#next');
-              await fill('#actions','solicitei que se afastassem'); await fill('#recorder','Funcionário Fictício'); await click('#next');
-              assert.equal(await read('#revised','value'),'Observei um desacordo no corredor.\n\nSolicitei que se afastassem.');
+              await click('#next'); await fill('#facts','dois alunos brigaram pq se desintenderam no bazket'); await click('#next');
+              await fill('#actions','separei a briga'); await fill('#communication','comuniquei a equipe gestora'); await fill('#recorder','Funcionário Fictício'); await click('#next');
+              assert.equal(await read('#revised','value'),'Dois estudantes se envolveram em um conflito em razão de um desentendimento no basquete. Intervim e separei os envolvidos. Comuniquei o ocorrido à equipe gestora.');
               await fill('#revised','Observei um desacordo no corredor.\n\nSolicitei que se afastassem em seguida.');
               await click('#next');
               assert.equal(await exec('return window.testPrints'),1);

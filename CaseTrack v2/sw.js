@@ -1,7 +1,7 @@
 'use strict';
 const root = new URL('./', self.location.href);
 const prefix = 'casetrack-v2-static:' + root.pathname + ':';
-const cacheName = prefix + '2';
+const cacheName = prefix + '3';
 const assets = ['index.html', 'style.css', 'core.js', 'app.js']
   .map(file => new URL(file, root).href);
 self.addEventListener('install', event => {

@@ -103,7 +103,7 @@ const types = { html: 'text/html', js: 'text/javascript', css: 'text/css' };
     await page.locator('#recorder').fill('Funcionário Fictício');
     await page.locator('#next').click();
     assert.equal(await page.locator('#original').innerText(), 'observei um desacordo no corredor\n\nsolicitei que se afastassem');
-    assert.equal(await page.locator('#revised').inputValue(), 'Observei um desacordo no corredor.\n\nSolicitei que se afastassem.');
+    assert.equal(await page.locator('#revised').inputValue(), 'Observei um desacordo no corredor. Solicitei que se afastassem.');
     await page.locator('#revised').fill('Observei um desacordo no corredor.\n\nSolicitei que se afastassem em seguida.');
     await page.locator('#next').click();
     assert.equal(await page.evaluate(() => window.testPrints), 1);

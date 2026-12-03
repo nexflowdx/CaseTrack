@@ -10,7 +10,7 @@ test('Os campos de formulário produzem prosa em ordem, sem cabeçalho ou fatos 
     students: [{ name: 'Estudante Fictício', classroom: '3A' }]
   });
   assert.equal(pair.original, 'observei uma discussão no pátio\n\nsolicitei que se afastassem\n\ncomuniquei à coordenação.');
-  assert.equal(pair.suggested, 'Observei uma discussão no pátio.\n\nSolicitei que se afastassem.\n\nComuniquei à coordenação.');
+  assert.equal(pair.suggested, 'Observei uma discussão no pátio. Solicitei que se afastassem. Comuniquei o ocorrido à coordenação.');
 });
 test('preserva diálogos, acentos e o conteúdo aprovado; rejeita marcações pendentes', () => {
   assert.equal(core.narratives({ facts: 'A estudante disse: “Não vi!”' }).suggested, 'A estudante disse: “Não vi!”');
@@ -58,4 +58,20 @@ test('data do cabeçalho usa formato brasileiro', () => {
 test('padroniza o pedido sem mudar a providência nem introduzir enquadramento', () => {
   assert.equal(core.narratives({ actions: 'pedi que se afastassem' }).suggested, 'Solicitei que se afastassem.');
   assert.equal(core.narratives({ facts: 'Segundo a professora, houve uma discussão' }).suggested, 'Segundo a professora, houve uma discussão.');
+});
+
+test('corrige abreviações e termos escolares e junta providências no relato', () => {
+  const r = core.narratives({
+    facts:'dois alunos brigaram pq se desintenderam no pebolim e no bazket',
+    actions:'separei a briga', communication:'comuniquei a equipe gestora',
+    outcome:'os pais foram chamados'
+  });
+  assert.match(r.original, /bazket/);
+  assert.equal(r.suggested,
+    'Dois estudantes se envolveram em um conflito em razão de um desentendimento durante as atividades de pebolim e basquete. Intervim e separei os envolvidos. Comuniquei o ocorrido à equipe gestora. Os pais foram chamados.');
+});
+test('não corrige as falas entre aspas nem presume origem ou resultado', () => {
+  const r = core.narratives({ facts:'A estudante informou: “foi no bazket pq sim”.', actions:'pedi que aguardasse' });
+  assert.equal(r.suggested, 'A estudante informou: “foi no bazket pq sim”. Solicitei que aguardasse.');
+  assert.equal(core.narratives({ facts:'Não presenciei o início' }).suggested, 'Não presenciei o início.');
 });
