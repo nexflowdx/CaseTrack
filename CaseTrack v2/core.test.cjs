@@ -54,3 +54,8 @@ test('microfone só se habilita com pt-BR local disponível, sem fallback extern
 test('data do cabeçalho usa formato brasileiro', () => {
   assert.equal(core.formatDate('2026-12-03'), '03/12/2026');
 });
+
+test('padroniza o pedido sem mudar a providência nem introduzir enquadramento', () => {
+  assert.equal(core.narratives({ actions: 'pedi que se afastassem' }).suggested, 'Solicitei que se afastassem.');
+  assert.equal(core.narratives({ facts: 'Segundo a professora, houve uma discussão' }).suggested, 'Segundo a professora, houve uma discussão.');
+});

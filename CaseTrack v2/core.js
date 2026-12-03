@@ -5,7 +5,7 @@
   else scope.CaseTrackV2 = core;
 })(globalThis, function () {
   'use strict';
-  const STEPS = ['Quando e onde', 'Envolvidos', 'O que aconteceu', 'Encerramento'];
+  const STEPS = ['Data, horário e local', 'Identificação dos envolvidos', 'Descrição dos fatos', 'Providências e encerramento'];
   const STAGE_KEY = 'casetrack-v2.progress-stage.v1';
   const cleanText = (value) => typeof value === 'string' ? value.trim() : '';
   function normalizeNarrative(value) {
@@ -13,7 +13,8 @@
       .map(function (paragraph) {
         const text = paragraph.split('\n').map(s => s.trim()).filter(Boolean).join(' ');
         if (!text) return '';
-        const first = text.replace(/^(\p{Ll})/u, letter => letter.toLocaleUpperCase('pt-BR'));
+        const formal = text.replace(/^pedi que\b/iu, 'Solicitei que');
+        const first = formal.replace(/^(\p{Ll})/u, letter => letter.toLocaleUpperCase('pt-BR'));
         return /[\p{L}\p{N}]$/u.test(first) ? first + '.' : first;
       }).filter(Boolean).join('\n\n');
   }

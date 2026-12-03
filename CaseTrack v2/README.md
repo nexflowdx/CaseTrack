@@ -29,3 +29,7 @@ O teste de navegador opcional usa Playwright e Chromium: `CHROMIUM_PATH=/caminho
 Testar com dados fictícios no computador e no celular usados pela escola: um aluno, nomes longos, muitas linhas, várias turmas, quebras de página, edição da revisão, perda de conexão/reabertura offline e retomada sem conteúdo; validar ditado com pacote pt-BR suportado, permissão negada e cancelamento. Nenhum dado fictício deve aparecer no armazenamento ou nas solicitações de rede. Revisar o procedimento de uso e o dispositivo real com a direção e o canal institucional antes de falar em migração. O PDF exportado pelo usuário, a fila da impressora e eventuais cópias fora do app não são controlados pelo rascunho.
 
 A branch isolada parte do primeiro commit do repositório, que contém somente regras de ignore. Isso evita copiar os recursos da V1 para a V2. Quando e se a integração for aprovada, leve apenas as alterações desta pasta; não faça merge nem deploy como parte da homologação.
+
+## Redação jurídico-administrativa
+
+A interface e o PDF usam terminologia de registro funcional. A revisão local padroniza expressões pontuais e mantém a autoria, os fatos e as providências informadas. A Lei Municipal nº 8.989/1979 e o Decreto Municipal nº 54.453/2013 ficam como referências consultáveis, sem enquadramento disciplinar ou citações automáticas no PDF. Para o PPP e o Regimento Escolar, o aplicativo orienta consultar a versão vigente na unidade: não copia nem publica o arquivo interno usado na V1.

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
-<title>CaseTrack V2 | Ficha de ocorrência</title>
+<title>CaseTrack V2 | Registro de ocorrência escolar</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="core.js"></script>
 <script defer src="app.js"></script>
@@ -14,7 +14,7 @@
 <main id="workspace" class="layout">
   <header class="masthead">
     <p class="brand">CaseTrack <span>V2 · Homologação</span></p>
-    <h1>Ficha de ocorrência</h1>
+    <h1>Registro de ocorrência escolar</h1>
     <p class="subtle">Use apenas dados fictícios nesta versão. Nenhum campo é enviado a um servidor.</p>
   </header>
   <aside id="resume" class="notice" hidden>
@@ -29,7 +29,7 @@
   <p id="save-status" class="subtle" role="status"></p>
   <form id="occurrence" autocomplete="off" novalidate>
     <section class="panel" data-step="0">
-      <h2 tabindex="-1">Quando e onde</h2>
+      <h2 tabindex="-1">Data, horário e local</h2>
       <div class="two">
         <label>Data <span>(obrigatória)</span><input id="date" type="date" autocomplete="off" required></label>
         <label>Horário <span>(obrigatório)</span><input id="time" type="time" autocomplete="off" required></label>
@@ -37,28 +37,29 @@
       <label>Local <span>(obrigatório)</span><input id="place" maxlength="160" autocomplete="off" required></label>
     </section>
     <section class="panel" data-step="1" hidden>
-      <h2 tabindex="-1">Envolvidos</h2>
+      <h2 tabindex="-1">Identificação dos envolvidos</h2>
       <p class="subtle">Informe um estudante por linha. Nome e turma são obrigatórios para cada estudante incluído.</p>
       <div id="students"></div>
       <button type="button" id="add-student" class="secondary">+ Adicionar estudante</button>
       <label>Servidores envolvidos <span>(opcional)</span><textarea id="staff" rows="3" maxlength="1000" spellcheck="false" autocomplete="off"></textarea></label>
     </section>
     <section class="panel" data-step="2" hidden>
-      <h2 tabindex="-1">O que aconteceu</h2>
+      <h2 tabindex="-1">Descrição dos fatos</h2>
+      <p class="subtle">Registre o que observou diretamente. Se a informação veio de outra pessoa, deixe isso explícito. Descreva condutas observáveis, sem suposições.</p>
       <label>Relato <span>(obrigatório)</span><textarea id="facts" rows="7" maxlength="10000" spellcheck="false" autocomplete="off" required></textarea></label>
       <button type="button" id="dictate" class="secondary" hidden>🎙 Ditar</button>
       <button type="button" id="dictate-cancel" class="secondary" hidden>Cancelar ditado</button>
       <p id="voice-status" class="subtle" role="status"></p>
     </section>
     <section class="panel" data-step="3" hidden>
-      <h2 tabindex="-1">Encerramento</h2>
-      <label>O que foi feito <span>(opcional)</span><textarea id="actions" rows="3" maxlength="4000" spellcheck="false" autocomplete="off"></textarea></label>
-      <label>Quem foi comunicado e como <span>(opcional)</span><textarea id="communication" rows="3" maxlength="4000" spellcheck="false" autocomplete="off"></textarea></label>
-      <label>Desfecho, se houver <span>(opcional)</span><textarea id="outcome" rows="3" maxlength="4000" spellcheck="false" autocomplete="off"></textarea></label>
+      <h2 tabindex="-1">Providências e encerramento</h2>
+      <label>Providências adotadas <span>(opcional)</span><textarea id="actions" rows="3" maxlength="4000" spellcheck="false" autocomplete="off"></textarea></label>
+      <label>Comunicações realizadas <span>(opcional)</span><textarea id="communication" rows="3" maxlength="4000" spellcheck="false" autocomplete="off"></textarea></label>
+      <label>Desfecho, quando conhecido <span>(opcional)</span><textarea id="outcome" rows="3" maxlength="4000" spellcheck="false" autocomplete="off"></textarea></label>
       <label>Responsável pelo registro <span>(obrigatório)</span><input id="recorder" maxlength="160" autocomplete="off" required></label>
     </section>
     <section id="review" class="panel" hidden>
-      <h2 tabindex="-1">Conferir antes de aprovar</h2>
+      <h2 tabindex="-1">Conferência e validação</h2>
       <p class="subtle">Confira o cabeçalho, a lista de estudantes e o relato. Você pode editar o texto aprovado.</p>
       <dl id="review-meta" class="meta"></dl>
       <ul id="review-students" class="review-students"></ul>
@@ -66,8 +67,17 @@
         <div><h3>Relato original</h3><p id="original" class="verbatim"></p></div>
         <label>Relato revisado<textarea id="revised" rows="10" maxlength="35000" spellcheck="false" autocomplete="off"></textarea></label>
       </div>
-      <p class="subtle">As alterações de pontuação e formatação são locais. Confira também nomes, fatos e ordem.</p>
+      <p class="subtle">A padronização da redação é local. Confira nomes, sequência dos fatos e providências. Não atribua culpa ou intenção nem acrescente fatos não informados.</p>
     </section>
+    <details class="references">
+      <summary>Referências para o registro</summary>
+      <ul>
+        <li><a href="https://legislacao.prefeitura.sp.gov.br/lei-8989-de-29-de-outubro-de-1979/consolidado" target="_blank" rel="noopener noreferrer">Lei Municipal nº 8.989/1979</a>: Estatuto dos Funcionários Públicos do Município de São Paulo.</li>
+        <li><a href="https://legislacao.prefeitura.sp.gov.br/decreto-54453-de-10-de-outubro-de-2013/consolidado" target="_blank" rel="noopener noreferrer">Decreto Municipal nº 54.453/2013, Anexo Único, art. 24</a>: atribuições do ATE em atividade de inspeção escolar.</li>
+        <li>Para encaminhamentos e normas de convivência, consulte o PPP e o Regimento Escolar vigentes na unidade. A cópia interna não integra esta versão.</li>
+      </ul>
+      <p class="subtle">As referências orientam o registro. Não são aplicadas automaticamente a um caso nem impressas como conclusão jurídica.</p>
+    </details>
     <p id="feedback" class="error" role="alert" hidden></p>
     <nav class="actions-row" aria-label="Etapas da ocorrência">
       <button type="button" id="back" class="secondary" hidden>Voltar</button>
@@ -80,7 +90,7 @@
 <article id="document" aria-label="Ficha para impressão" hidden>
   <header class="print-header">
     <p>CaseTrack V2 • Exemplo de homologação</p>
-    <h1>Ficha de ocorrência escolar</h1>
+    <h1>Termo de registro de ocorrência escolar</h1>
   </header>
   <dl id="print-meta" class="meta"></dl>
   <h2>Estudantes envolvidos</h2>
@@ -90,7 +100,7 @@
     <tbody id="print-students"></tbody>
   </table>
   <p id="print-staff" class="print-staff"></p>
-  <h2>Relato</h2>
+  <h2>Relato circunstanciado</h2>
   <div id="print-narrative"></div>
   <footer id="print-signature"><p>Assinatura do responsável pelo registro</p><p id="print-recorder"></p></footer>
 </article>
