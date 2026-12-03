@@ -48,13 +48,15 @@ jobs:
             res.setHeader('Content-Type', types[file.split('.').at(-1)] + '; charset=utf-8');
             res.end(await readFile(file));
           });
+          process.env.NO_PROXY = 'localhost,127.0.0.1';
+          process.env.no_proxy = process.env.NO_PROXY;
           const driver = spawn(process.env.CHROMEWEBDRIVER
             ? process.env.CHROMEWEBDRIVER + '/chromedriver' : 'chromedriver', ['--port=9515'], { stdio: 'inherit' });
           driver.on('error', e => { console.error(e); process.exit(1); });
           async function call(path, data, method = data === undefined ? 'GET' : 'POST') {
             const response = await fetch('http://127.0.0.1:9515' + path, {
               method, headers: { 'Content-Type': 'application/json' },
-              body: data === undefined ? undefined : JSON.stringify(data), signal: AbortSignal.timeout(12000)
+              body: data === undefined ? undefined : JSON.stringify(data), signal: AbortSignal.timeout(path === '/session' ? 65000 : 12000)
             });
             const { value } = await response.json();
             if (!response.ok) throw Error(path + ': ' + JSON.stringify(value));
@@ -75,7 +77,7 @@ jobs:
               await waitFor(async () => (await call('/status')).ready);
               session = (await call('/session', { capabilities: { alwaysMatch: { browserName: 'chrome',
                 'goog:chromeOptions': { args: ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage',
-                  '--window-size=390,844', '--disable-background-networking'] } } } })).sessionId;
+                  '--window-size=390,844', '--disable-background-networking', '--remote-debugging-pipe', '--no-proxy-server'] } } } })).sessionId;
               const base = '/session/' + session;
               const exec = (script, ...args) => call(base + '/execute/sync', { script, args });
               const cdp = (cmd, params) => call(base + '/goog/cdp/execute', { cmd, params });
