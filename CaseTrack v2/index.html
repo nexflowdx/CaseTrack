@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<title>CaseTrack V2 | Ficha de ocorrência</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="core.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<main id="workspace" class="layout">
+  <header class="masthead">
+    <p class="brand">CaseTrack <span>V2 · Homologação</span></p>
+    <h1>Ficha de ocorrência</h1>
+    <p class="subtle">Use apenas dados fictícios nesta versão. Nenhum campo é enviado a um servidor.</p>
+  </header>
+  <aside id="resume" class="notice" hidden>
+    <p id="resume-text"></p>
+    <button type="button" id="resume-go">Retomar</button>
+    <button type="button" id="resume-discard" class="secondary">Descartar</button>
+  </aside>
+  <div class="progress-row">
+    <p id="step-number"></p>
+    <progress id="progress" max="4" value="1" aria-label="Progresso do preenchimento"></progress>
+  </div>
+  <p id="save-status" class="subtle" role="status"></p>
+  <form id="occurrence" autocomplete="off" novalidate>
+    <section class="panel" data-step="0">
+      <h2 tabindex="-1">Quando e onde</h2>
+      <div class="two">
+        <label>Data <span>(obrigatória)</span><input id="date" type="date" autocomplete="off" required></label>
+        <label>Horário <span>(obrigatório)</span><input id="time" type="time" autocomplete="off" required></label>
+      </div>
+      <label>Local <span>(obrigatório)</span><input id="place" maxlength="160" autocomplete="off" required></label>
+    </section>
+    <section class="panel" data-step="1" hidden>
+      <h2 tabindex="-1">Envolvidos</h2>
+      <p class="subtle">Informe um estudante por linha. Nome e turma são obrigatórios para cada estudante incluído.</p>
+      <div id="students"></div>
+      <button type="button" id="add-student" class="secondary">+ Adicionar estudante</button>
+      <label>Servidores envolvidos <span>(opcional)</span><textarea id="staff" rows="3" maxlength="1000" spellcheck="false" autocomplete="off"></textarea></label>
+    </section>
+    <section class="panel" data-step="2" hidden>
+      <h2 tabindex="-1">O que aconteceu</h2>
+      <label>Relato <span>(obrigatório)</span><textarea id="facts" rows="7" maxlength="10000" spellcheck="false" autocomplete="off" required></textarea></label>
+      <button type="button" id="dictate" class="secondary" hidden>🎙 Ditar</button>
+      <button type="button" id="dictate-cancel" class="secondary" hidden>Cancelar ditado</button>
+      <p id="voice-status" class="subtle" role="status"></p>
+    </section>
+    <section class="panel" data-step="3" hidden>
+      <h2 tabindex="-1">Encerramento</h2>
+      <label>O que foi feito <span>(opcional)</span><textarea id="actions" rows="3" maxlength="4000" spellcheck="false" autocomplete="off"></textarea></label>
+      <label>Quem foi comunicado e como <span>(opcional)</span><textarea id="communication" rows="3" maxlength="4000" spellcheck="false" autocomplete="off"></textarea></label>
+      <label>Desfecho, se houver <span>(opcional)</span><textarea id="outcome" rows="3" maxlength="4000" spellcheck="false" autocomplete="off"></textarea></label>
+      <label>Responsável pelo registro <span>(obrigatório)</span><input id="recorder" maxlength="160" autocomplete="off" required></label>
+    </section>
+    <section id="review" class="panel" hidden>
+      <h2 tabindex="-1">Conferir antes de aprovar</h2>
+      <p class="subtle">Confira o cabeçalho, a lista de estudantes e o relato. Você pode editar o texto aprovado.</p>
+      <dl id="review-meta" class="meta"></dl>
+      <ul id="review-students" class="review-students"></ul>
+      <div class="two compare">
+        <div><h3>Relato original</h3><p id="original" class="verbatim"></p></div>
+        <label>Relato revisado<textarea id="revised" rows="10" maxlength="35000" spellcheck="false" autocomplete="off"></textarea></label>
+      </div>
+      <p class="subtle">As alterações de pontuação e formatação são locais. Confira também nomes, fatos e ordem.</p>
+    </section>
+    <p id="feedback" class="error" role="alert" hidden></p>
+    <nav class="actions-row" aria-label="Etapas da ocorrência">
+      <button type="button" id="back" class="secondary" hidden>Voltar</button>
+      <button type="button" id="clear" class="secondary">Descartar ficha</button>
+      <button type="submit" id="next">Próximo</button>
+      <button type="button" id="print-again" hidden>Imprimir ou salvar PDF novamente</button>
+    </nav>
+  </form>
+</main>
+<article id="document" aria-label="Ficha para impressão" hidden>
+  <header class="print-header">
+    <p>CaseTrack V2 • Exemplo de homologação</p>
+    <h1>Ficha de ocorrência escolar</h1>
+  </header>
+  <dl id="print-meta" class="meta"></dl>
+  <h2>Estudantes envolvidos</h2>
+  <table>
+    <colgroup><col><col class="class-column"></colgroup>
+    <thead><tr><th scope="col">Nome</th><th scope="col">Turma</th></tr></thead>
+    <tbody id="print-students"></tbody>
+  </table>
+  <p id="print-staff" class="print-staff"></p>
+  <h2>Relato</h2>
+  <div id="print-narrative"></div>
+  <footer id="print-signature"><p>Assinatura do responsável pelo registro</p><p id="print-recorder"></p></footer>
+</article>
+<noscript>Ative o JavaScript para preencher a ficha.</noscript>
+</body>
+</html>
