@@ -1,0 +1,59 @@
+name: CaseTrack V2 | Testes
+
+on:
+  push:
+    branches: [casetrack-v2]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: casetrack-v2-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validar formulário, navegador e PDF
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: "CaseTrack v2"
+    steps:
+      - name: Baixar apenas a branch de teste
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Validar sintaxe e regras locais
+        run: |
+          set -euo pipefail
+          for file in *.js *.cjs; do node --check "$file"; done
+          node --test core.test.cjs
+
+      - name: Preparar Chromium e leitor de PDF
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/casetrack-ci" --no-audit --no-fund --ignore-scripts playwright@1.64.0
+          "$RUNNER_TEMP/casetrack-ci/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+          if ! command -v pdftotext >/dev/null || ! command -v pdfinfo >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
+
+      - name: Testar fluxo móvel, persistência, offline e voz simulada
+        run: |
+          set -euo pipefail
+          NODE_PATH="$RUNNER_TEMP/casetrack-ci/node_modules" TEST_PDF="$RUNNER_TEMP/casetrack-v2-ficticio.pdf" node browser.test.cjs
+
+      - name: Conferir PDF fictício com 39 estudantes
+        run: |
+          set -euo pipefail
+          pdf="$RUNNER_TEMP/casetrack-v2-ficticio.pdf"
+          pdfinfo "$pdf" | awk '/^Pages:/ { found = 1; if ($2 < 2) exit 1 } END { if (!found) exit 1 }'
+          pdftotext -layout "$pdf" "$RUNNER_TEMP/casetrack-v2-ficticio.txt"
+          body="$RUNNER_TEMP/casetrack-v2-ficticio.txt"
+          test "$(grep -c 'Estudante Fictício [0-9]' "$body")" -eq 38
+          grep -q 'Pessoa Fictícia de Albuquerque' "$body"
+          grep -q 'Solicitei que se afastassem em seguida.' "$body"
+          grep -q 'Assinatura do responsável pelo registro' "$body"
