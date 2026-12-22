@@ -6,6 +6,15 @@ Ajuda o funcionário a redigir, revisar e imprimir fichas de ocorrência escolar
 
 > Projeto real, em uso na escola (não é apenas um exercício de portfólio). Autorização de execução concedida pela direção da escola.
 
+## Resultados em produção
+
+Sistema automatizado e apoiado por IA, em uso real na escola:
+
+- ⏱️ **Tempo por ocorrência: de 30 minutos para 5 minutos** — o registro que era feito à mão agora é guiado, revisado por IA e aprovado pela pessoa responsável.
+- 📄 **Mais de 300 ocorrências** já registradas pelo sistema.
+- ✍️ **Ocorrências mal escritas ou ilegíveis não existem mais** — todo texto sai padronizado, claro e coeso, no modelo oficial da escola.
+- 🤖 **A IA apoia, não substitui** — ela formaliza e corrige o relato, mas a revisão e a validação final são sempre humanas.
+
 ## Como funciona (visão geral)
 
 ```text
